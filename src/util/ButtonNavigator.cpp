@@ -19,6 +19,21 @@ void ButtonNavigator::onPressAndContinuous(const Buttons& buttons, const Callbac
   onContinuous(buttons, callback);
 }
 
+void ButtonNavigator::onFrontKeyPressAndContinuous(const MappedInputManager::Button button, const Callback& callback) {
+  if (mappedInput == nullptr) return;
+  const bool pressed = mappedInput->wasFrontKeyPressed(button);
+  const bool released = mappedInput->wasFrontKeyReleased(button);
+  if (pressed) callback();
+  if (pressed || released) {
+    lastContinuousNavTime = 0;
+    return;  // A press already stepped once; a release must never repeat.
+  }
+  if (mappedInput->isFrontKeyPressed(button) && shouldNavigateContinuously()) {
+    callback();
+    lastContinuousNavTime = millis();
+  }
+}
+
 void ButtonNavigator::onNextPress(const Callback& callback) { onPress(getNextButtons(), callback); }
 
 void ButtonNavigator::onPreviousPress(const Callback& callback) { onPress(getPreviousButtons(), callback); }

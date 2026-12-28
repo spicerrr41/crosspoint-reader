@@ -83,6 +83,14 @@ bool migrate(bool missing, uint8_t savedSide) {
 bool MappedInputManager::wasPressed(Button b) const { return mapButton(b, &HalGPIO::wasPressed); }
 bool MappedInputManager::wasReleased(Button b) const { return mapButton(b, &HalGPIO::wasReleased); }
 bool MappedInputManager::wasLongPressed(Button, unsigned long) const { return false; }
+bool MappedInputManager::mapFrontKey(Button b, bool (HalGPIO::*fn)(uint8_t) const) const {
+  if (b == Button::Left) return (gpio.*fn)(SETTINGS.frontButtonLeft);
+  if (b == Button::Right) return (gpio.*fn)(SETTINGS.frontButtonRight);
+  return mapButton(b, fn);
+}
+bool MappedInputManager::wasFrontKeyPressed(Button b) const { return mapFrontKey(b, &HalGPIO::wasPressed); }
+bool MappedInputManager::wasFrontKeyReleased(Button b) const { return mapFrontKey(b, &HalGPIO::wasReleased); }
+bool MappedInputManager::wasFrontKeyLongPressed(Button, unsigned long) const { return false; }
 struct {
   bool wasTiltedForward() const { return false; }
   bool wasTiltedBack() const { return false; }

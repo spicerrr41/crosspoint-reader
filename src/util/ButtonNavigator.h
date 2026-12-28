@@ -26,6 +26,10 @@ class ButtonNavigator final {
   void onNext(const Callback& callback);
   void onPrevious(const Callback& callback);
   void onPressAndContinuous(const Buttons& buttons, const Callback& callback);
+  // Same press/hold repeat as onPressAndContinuous, but Left/Right come from the
+  // remapped front keys only. Used by reader paging so a side-key Left stand-in
+  // does not also count as a front page turn.
+  void onFrontKeyPressAndContinuous(MappedInputManager::Button button, const Callback& callback);
 
   static void onNextPress(const Callback& callback);
   static void onPreviousPress(const Callback& callback);

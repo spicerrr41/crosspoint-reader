@@ -75,6 +75,14 @@ namespace ReaderUtils {
 bool MappedInputManager::wasPressed(Button button) const { return mapButton(button, &HalGPIO::wasPressed); }
 bool MappedInputManager::wasReleased(Button button) const { return mapButton(button, &HalGPIO::wasReleased); }
 bool MappedInputManager::isPressed(Button button) const { return mapButton(button, &HalGPIO::isPressed); }
+bool MappedInputManager::mapFrontKey(Button button, bool (HalGPIO::*fn)(uint8_t) const) const {
+  if (button == Button::Left) return (gpio.*fn)(SETTINGS.frontButtonLeft);
+  if (button == Button::Right) return (gpio.*fn)(SETTINGS.frontButtonRight);
+  return mapButton(button, fn);
+}
+bool MappedInputManager::wasFrontKeyPressed(Button button) const { return mapFrontKey(button, &HalGPIO::wasPressed); }
+bool MappedInputManager::wasFrontKeyReleased(Button button) const { return mapFrontKey(button, &HalGPIO::wasReleased); }
+bool MappedInputManager::isFrontKeyPressed(Button button) const { return mapFrontKey(button, &HalGPIO::isPressed); }
 unsigned long MappedInputManager::getHeldTime() const { return gpio.heldMs; }
 
 struct DictionaryProbe {

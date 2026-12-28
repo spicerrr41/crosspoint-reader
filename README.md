@@ -1,5 +1,7 @@
 # CrossPoint Reader
 
+> **For Xteink X4 Classic owners whose bottom-left (select) front button is broken.** Without that button, the normal CrossPoint software cannot be remapped from the on-device settings. This build lets the left side button do that broken button's job, so the reader can be used again without that menu. It is unofficial and not affiliated with CrossPoint Reader or Xteink. Flash and revert steps: [BROKEN_LEFT_BUTTON.md](BROKEN_LEFT_BUTTON.md).
+
 [![Fund contributors](https://img.shields.io/badge/%F0%9F%91%91_Fund_contributors-royalty.dev-BB953A?style=for-the-badge&labelColor=1a1a1a)](https://app.royalty.dev/crosspoint-reader/crosspoint-reader)
 
 CrossPoint is open-source e-reader firmware - community-built, fully hackable, free forever. It's maintained by a growing community of developers and readers who believe your device should do what you want - not what a manufacturer decided for you.
