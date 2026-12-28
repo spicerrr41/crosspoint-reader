@@ -76,6 +76,7 @@ struct CrossPointSettings {
   uint16_t getPowerButtonDuration() const { return shortPwrBtn == SLEEP ? 10 : 400; }
   int vibration = VIBRATION_OFF, hapticIntensity = 0;
   int homeButtonTapAction = 0, homeButtonDoubleTapAction = 0, homeButtonLongPressAction = 0;
+  uint8_t frontButtonLeft = HalGPIO::BTN_LEFT, frontButtonRight = HalGPIO::BTN_RIGHT;
 } SETTINGS;
 struct HalHaptics {
   static void feedback(bool, bool, int) {}
@@ -84,6 +85,7 @@ struct HalHaptics {
 bool MappedInputManager::mapButton(Button b, bool (HalGPIO::*fn)(uint8_t) const) const {
   return (gpio.*fn)(static_cast<uint8_t>(b));
 }
+void MappedInputManager::suppressNextRelease(Button) const {}
 bool MappedInputManager::wasBottomEdgeUpSwipe() const { return false; }
 bool MappedInputManager::wasBackGesture() const { return false; }
 MappedInputManager::SwipeDir MappedInputManager::wasSwipe(int*, int*) const { return SwipeDir::None; }

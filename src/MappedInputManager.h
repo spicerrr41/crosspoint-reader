@@ -89,6 +89,12 @@ class MappedInputManager {
   bool wasLongPressed(Button button, unsigned long thresholdMs) const;
   bool consumeSuppressedRelease() const;
   bool isPressed(Button button) const;
+  // Remapped front Left/Right only. The X4 Classic left-side Left stand-in is
+  // omitted so reader paging can keep the side keys on PageBack/PageForward.
+  bool wasFrontKeyPressed(Button button) const;
+  bool wasFrontKeyReleased(Button button) const;
+  bool wasFrontKeyLongPressed(Button button, unsigned long thresholdMs) const;
+  bool isFrontKeyPressed(Button button) const;
   bool hasTouch() const;
   bool wasScreenTapped(int& x, int& y) const;
   // Immediate press edge for drag handles, without the row-selection dwell.
@@ -170,6 +176,7 @@ class MappedInputManager {
   bool areSidePageButtonsSwapped() const;
   Labels mapFrontLabels(const char* back, const char* confirm, const char* left, const char* right) const;
   bool mapButton(Button button, bool (HalGPIO::*fn)(uint8_t) const) const;
+  bool mapFrontKey(Button button, bool (HalGPIO::*fn)(uint8_t) const) const;
   // SDK edge classification (fui::edgeSwipe) + the shared decode/held-time
   // bookkeeping; the wrappers below give each edge its board meaning.
   bool wasEdgeSwipe(freeink::ui::ScreenEdge edge) const;
@@ -196,5 +203,6 @@ class MappedInputManager {
   mutable unsigned long touchHeldOverrideMs = 0;
   mutable unsigned long touchHeldOverrideAt = 0;
   mutable uint16_t longPressFiredButtons = 0;
+  mutable uint16_t frontKeyLongPressFiredButtons = 0;
   mutable uint16_t suppressedReleaseButtons = 0;
 };

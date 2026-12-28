@@ -126,6 +126,7 @@ void MappedInputManager::update(const bool deferHomeButtonAction) const {
   }
   for (uint8_t value = 0; value <= static_cast<uint8_t>(Button::ScreenDown); ++value) {
     if (!isPressed(static_cast<Button>(value))) longPressFiredButtons &= ~(1u << value);
+    if (!isFrontKeyPressed(static_cast<Button>(value))) frontKeyLongPressFiredButtons &= ~(1u << value);
   }
 }
 
@@ -192,13 +193,24 @@ bool MappedInputManager::mapButton(const Button button, bool (HalGPIO::*fn)(uint
       return (gpio.*fn)(SETTINGS.frontButtonConfirm);
     case Button::Left:
       // Logical Left maps to user-configured front button.
+      // X4 Classic build: the left side key also reports Left, ignoring the front remap.
+#if FREEINK_DEVICE_X4CLASSIC
+      return (gpio.*fn)(SETTINGS.frontButtonLeft) || (gpio.*fn)(HalGPIO::BTN_UP);
+#else
       return (gpio.*fn)(SETTINGS.frontButtonLeft);
+#endif
     case Button::Right:
       // Logical Right maps to user-configured front button.
       return (gpio.*fn)(SETTINGS.frontButtonRight);
     case Button::Up:
       // Side buttons remain fixed for Up/Down.
+      // X4 Classic build: the left side key is the Left stand-in, so it does not also emit Up.
+      // Reader paging still uses PageBack/PageForward on the physical side keys.
+#if FREEINK_DEVICE_X4CLASSIC
+      return false;
+#else
       return (gpio.*fn)(HalGPIO::BTN_UP);
+#endif
     case Button::Down:
       // Side buttons remain fixed for Up/Down.
       return (gpio.*fn)(HalGPIO::BTN_DOWN);
@@ -517,6 +529,37 @@ bool MappedInputManager::consumeSuppressedRelease() const {
 }
 
 bool MappedInputManager::isPressed(const Button button) const { return mapButton(button, &HalGPIO::isPressed); }
+
+bool MappedInputManager::mapFrontKey(const Button button, bool (HalGPIO::*fn)(uint8_t) const) const {
+  if (button == Button::Left) return (gpio.*fn)(SETTINGS.frontButtonLeft);
+  if (button == Button::Right) return (gpio.*fn)(SETTINGS.frontButtonRight);
+  return mapButton(button, fn);
+}
+
+bool MappedInputManager::wasFrontKeyPressed(const Button button) const {
+  if (button == Button::Right && remoteInput.button == RemoteButton::Next) return true;
+  if (button == Button::Left && remoteInput.button == RemoteButton::Previous) return true;
+  return mapFrontKey(button, &HalGPIO::wasPressed);
+}
+
+bool MappedInputManager::wasFrontKeyReleased(const Button button) const {
+  if (button == Button::Right && remoteInput.button == RemoteButton::Next) return true;
+  if (button == Button::Left && remoteInput.button == RemoteButton::Previous) return true;
+  return mapFrontKey(button, &HalGPIO::wasReleased);
+}
+
+bool MappedInputManager::isFrontKeyPressed(const Button button) const {
+  return mapFrontKey(button, &HalGPIO::isPressed);
+}
+
+bool MappedInputManager::wasFrontKeyLongPressed(const Button button, const unsigned long thresholdMs) const {
+  if (!isFrontKeyPressed(button)) return false;
+  const uint16_t bit = 1u << static_cast<uint8_t>(button);
+  if ((frontKeyLongPressFiredButtons & bit) != 0 || getHeldTime() < thresholdMs) return false;
+  frontKeyLongPressFiredButtons |= bit;
+  suppressNextRelease(button);
+  return true;
+}
 
 unsigned long MappedInputManager::getHeldTime() const {
   // A mapped action has its own meaning, independent of the contact duration.

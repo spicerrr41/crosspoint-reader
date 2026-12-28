@@ -651,23 +651,29 @@ void DictionaryDefinitionActivity::loop() {
 
   // Page buttons follow the side-button layout; front buttons use the reader's orientation mapping.
   const auto frontButtons = ReaderUtils::getFrontPageTurnButtons(mappedInput);
-  buttonNavigator.onPressAndContinuous({MappedInputManager::Button::PageForward, frontButtons.next},
-                                       [this, &currentPage] {
-                                         if (currentPage + 1 < content.totalPages) {
-                                           currentPage++;
-                                           content.selection.valid = false;
-                                           requestUpdate();
-                                         }
-                                       });
-
-  buttonNavigator.onPressAndContinuous({MappedInputManager::Button::PageBack, frontButtons.previous},
-                                       [this, &currentPage] {
-                                         if (currentPage > 0) {
-                                           currentPage--;
-                                           content.selection.valid = false;
-                                           requestUpdate();
-                                         }
-                                       });
+  bool turned = false;
+  const auto nextPage = [this, &currentPage, &turned] {
+    if (turned) return;
+    turned = true;
+    if (currentPage + 1 < content.totalPages) {
+      currentPage++;
+      content.selection.valid = false;
+      requestUpdate();
+    }
+  };
+  const auto prevPage = [this, &currentPage, &turned] {
+    if (turned) return;
+    turned = true;
+    if (currentPage > 0) {
+      currentPage--;
+      content.selection.valid = false;
+      requestUpdate();
+    }
+  };
+  buttonNavigator.onPressAndContinuous({MappedInputManager::Button::PageForward}, nextPage);
+  buttonNavigator.onFrontKeyPressAndContinuous(frontButtons.next, nextPage);
+  buttonNavigator.onPressAndContinuous({MappedInputManager::Button::PageBack}, prevPage);
+  buttonNavigator.onFrontKeyPressAndContinuous(frontButtons.previous, prevPage);
 }
 
 // Draws the current page: a styled Page when the HTML layout succeeded,
